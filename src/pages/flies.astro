@@ -1,0 +1,36 @@
+---
+import Play from '../layouts/Play.astro';
+import Ad from '../components/Ad.astro';
+import { name } from '../site';
+---
+<Play game="flies" title={`Fly Swatter Name Picker: Last Fly Buzzing | ${name}`} description="Turn your list of names into flies at a picnic, then watch the swatter come down until one is left. A free random name picker with a timer and no sign-up.">
+  <article>
+    <h1>A random name picker with a fly swatter</h1>
+    <p>Every name on your list becomes a fly at a picnic. A hand in a rubber glove swings the swatter, the swarm thins out, and the last fly still buzzing wins. Use it for raffles, chores, classroom turns, or finding out who has to do the washing up.</p>
+    <ol class="steps">
+      <li><b>Invite the flies</b> Paste up to 1,000 names, one on each line. The list is shared with every game here.</li>
+      <li><b>Set the timer</b> Choose anything from 5 seconds to an hour. The last swat lands as the clock hits zero.</li>
+      <li><b>Watch the swatter</b> Some swings hit and some miss, so nobody knows who is next. On long lists it takes out several at once.</li>
+      <li><b>Go again</b> Keep the winner on the list, or remove them and draw another name.</li>
+    </ol>
+    <p class="row"><a class="cta" href="/turtles/">Try the turtle race</a><a class="cta alt" href="/boxing/">Try the boxing ring</a></p>
+  </article>
+
+  <Ad n={0} />
+
+  <article>
+    <h2>Questions people ask</h2>
+    <h3>Is the draw fair?</h3>
+    <p>Yes. The order is shuffled with your browser's secure random number generator when you press start, and every line on the list has the same chance. Where a fly lands and how close the misses are is only for show. A name that appears twice gets two chances, and a button lets you remove the repeats.</p>
+    <h3>Is it gross?</h3>
+    <p>No. Swatted flies go flat like a cartoon, see stars, then pop back into shape and buzz off home.</p>
+    <h3>Does it flash?</h3>
+    <p>No. There are no flashing effects, but the picture shakes a little on each swat and comic words pop up. To turn off the shaking, close-ups and words, untick <b>Action camera</b> in the side panel.</p>
+    <h3>It runs slowly. What can I do?</h3>
+    <p>Change <b>Graphics</b> to <b>Basic cartoon</b> in the side panel. Closing other tabs helps too, and shorter lists run faster than very long ones.</p>
+    <h3>Where do my names go?</h3>
+    <p>The game keeps the list in this browser so it is there next time. It isn't sent to us, and there is no account. On a shared computer, press <b>Clear</b> above the names and beside the winners before you leave.</p>
+  </article>
+
+  <Ad n={1} />
+</Play>
