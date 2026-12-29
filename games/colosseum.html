@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Last gladiator standing</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="colosseum.css">
+<script defer src="../vendor/three-0.160.0.min.js"></script>
+<script defer src="colosseum.js"></script>
+</head>
+<body>
+<main>
+<section id="stage" aria-label="Arena">
+  <canvas id="gl" role="img" aria-label="Gladiators in a 3D sand arena. Drag to look around."></canvas><canvas id="cv" aria-hidden="true"></canvas>
+  <p id="no3d" hidden>This browser can't show the 3D arena, but the draw still works.</p>
+  <div id="hud"><div id="clock">0:30</div><div id="left"></div><div id="bar"><i></i></div></div>
+  <div class="tools">
+    <button id="muted" aria-pressed="true" aria-label="Sound" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 8.5a5 5 0 010 7M19 6a9 9 0 010 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+    <button id="full" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </div>
+  <div id="feed"></div>
+  <div class="ctl" id="ctl" hidden><button id="pause">Pause</button><button id="skip">Finish now</button></div>
+  <div id="shout" hidden></div>
+  <div id="win" hidden>
+    <div class="top"><p id="wround"></p><h2 id="wname" aria-live="polite"></h2></div>
+    <div class="bot"><p id="msg" hidden></p><div class="row"><button class="go" id="drop">Remove winner</button><button id="again">Fight again</button></div></div>
+  </div>
+</section>
+
+<aside>
+  <h1>Last gladiator standing</h1>
+  <div id="setup">
+    <div>
+      <div class="head"><label for="names"><h2 id="count">Names</h2></label><button class="link" id="clear">Clear</button></div>
+      <textarea id="names" maxlength="200000" autocomplete="off" spellcheck="false" placeholder="Paste names here, one per line"></textarea>
+      <p class="note" id="hint"></p>
+      <button class="link" id="dedupe" hidden>Remove duplicates</button>
+    </div>
+    <div class="stack">
+      <div>
+        <h2 class="gap">Fight length</h2>
+        <div class="pre" id="pre"></div>
+        <div class="time"><input id="mins" type="number" min="0" max="60" inputmode="numeric" aria-label="Minutes"><span>min</span><input id="secs" type="number" min="0" max="59" inputmode="numeric" aria-label="Seconds"><span>sec</span></div>
+      </div>
+      <p id="err" role="alert" hidden></p>
+      <button class="go" id="start">Start the fight</button>
+    </div>
+  </div>
+  <div id="fight" hidden><h2 id="rhead"></h2><ul id="roster"></ul></div>
+  <div id="snd">
+    <div class="head"><label for="vol"><h2>Sound</h2></label><button class="link" id="test">Test sound</button></div>
+    <input id="vol" type="range" min="0" max="100" value="80" aria-label="Volume">
+    <label class="chk"><input id="drums" type="checkbox" checked> War drums during the fight</label>
+  </div>
+  <div id="hist" hidden>
+    <div class="head"><h2>Winners</h2><div><button class="link" id="copy">Copy</button><button class="link" id="wipe">Clear</button></div></div>
+    <ol id="log"></ol>
+  </div>
+</aside>
+</main>
+</body>
+</html>

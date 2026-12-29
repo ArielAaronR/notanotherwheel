@@ -1,0 +1,50 @@
+---
+import '../styles/fonts.css';
+import '../styles/site.css';
+import adsCode from '../scripts/ads.js?raw';
+import { games } from '../games';
+import { name, owner, email, client, slots, verification, indexable } from '../site';
+interface Props { title: string; description: string; index?: boolean; hasAds?: boolean; data?: Record<string, unknown>; image?: string }
+const { title, description, index = true, hasAds = false, data, image = '/img/share-home.jpg' } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href, img = new URL(image, Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{title}</title>
+    <meta name="description" content={description}>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="canonical" href={url}>
+    {!(index && indexable) && <meta name="robots" content="noindex">}
+    {verification && <meta name="google-site-verification" content={verification}>}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content={name}>
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={description}>
+    <meta property="og:url" content={url}>
+    <meta property="og:image" content={img}>
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/styles/games.css">
+    <slot name="head" />
+    {data && <script is:inline type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />}
+  </head>
+  <body>
+    <slot />
+    <footer>
+      <p>© {new Date().getFullYear()} {owner}</p>
+      <nav aria-label="Site">
+        <a href="/">All games</a>{games.map(g => <a href={`/${g.id}/`}>{g.label}</a>)}<a href="/classroom-name-picker/">For classrooms</a><a href="/raffle-winner-picker/">For raffles</a>
+        <a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/credits/">Credits</a>
+        {email && <a href={`mailto:${email}`}>Contact</a>}
+        {client && hasAds && <button id="choices">Privacy choices</button>}
+      </nav>
+    </footer>
+    <slot name="end" />
+    {hasAds && <script is:inline set:html={adsCode} />}
+  </body>
+</html>

@@ -1,0 +1,8 @@
+// Every game on the site. Add an entry here and it shows up on the home page, in the tabs and in the footer.
+export interface Game { id: string; label: string; blurb: string; note: string; background: string; color: string }
+export const games: Game[] = [
+  { id: 'boxing', label: 'Boxing', blurb: 'Everyone on your list steps into the ring. Last one standing wins.', note: 'Flashing effects, can be turned off', background: '#f6c62d', color: '#17110f' },
+  { id: 'colosseum', label: 'Colosseum', blurb: 'Gladiators battle in a sunny Roman arena until one takes the laurel.', note: 'No flashing, runs well on older computers', background: '#8c1a2b', color: '#ffffff' },
+];
+// One small style rule per game, as a real file because the security policy blocks inline styles
+export const gameCss = games.map(g => `[data-game=${g.id}]{--bg:${g.background};--fg:${g.color}}`).join('\n');

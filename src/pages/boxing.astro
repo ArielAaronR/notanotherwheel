@@ -1,0 +1,39 @@
+---
+import Play from '../layouts/Play.astro';
+import Ad from '../components/Ad.astro';
+import { name } from '../site';
+---
+<Play game="boxing" title={`Random Name Picker Boxing Game | ${name}`} description="Paste a list of names, set a timer and watch them box until one is left. A free random winner picker for classrooms, raffles and teams. No sign-up.">
+  <article>
+    <h1>A random name picker that settles it in the ring</h1>
+    <p>Everyone on your list becomes a boxer. The clock runs down, the ring empties out, and the last one standing wins. Use it for raffles, classroom turns, team draws, giveaways, or deciding who pays for lunch.</p>
+    <ol class="steps">
+      <li><b>Paste your names</b> Put one on each line, up to 1,000. You can copy a column straight from a spreadsheet.</li>
+      <li><b>Set the timer</b> Choose anything from 5 seconds to an hour. The final knockout lands as the clock reaches zero.</li>
+      <li><b>Start the fight</b> Boxers jab, slip, duck and block while the field shrinks. Use full screen on a projector.</li>
+      <li><b>Go again</b> After each round you can remove the winner, so the next prize goes to someone new.</li>
+    </ol>
+    <p class="warn">Knockouts flash the screen. If anyone watching is sensitive to flashing lights, untick <b>Anime impact frames</b> in the game's side panel first.</p>
+    <p class="row"><a class="cta alt" href="/colosseum/">Prefer gladiators? Try the Colosseum</a></p>
+  </article>
+
+  <Ad n={0} />
+
+  <article>
+    <h2>Questions people ask</h2>
+    <h3>Is the draw fair?</h3>
+    <p>Yes. The finishing order is shuffled with your browser's secure random number generator when you press start, and every line on the list has the same chance. A boxer's size, punches and health bar are only for show. A name that appears twice gets two chances, and a button lets you remove the repeats.</p>
+    <h3>Where do my names go?</h3>
+    <p>The game keeps the list in this browser so it is there next time. It isn't sent to us, and there is no account. To erase it, press <b>Clear</b> above the names and <b>Clear</b> beside the winners. On a shared computer, do that before you leave.</p>
+    <h3>Can I draw more than one winner?</h3>
+    <p>Yes. Remove the winner after each round and fight again. Past winners stay in a list you can copy.</p>
+    <h3>Can I show it on a projector or a video call?</h3>
+    <p>Yes. Use the full-screen button in the corner of the ring. When you share your screen, share the tab with its sound turned on.</p>
+    <h3>It runs slowly. What can I do?</h3>
+    <p>Change <b>Graphics</b> to <b>Basic cartoon</b> in the side panel. Closing other tabs helps too, and shorter lists run faster than very long ones.</p>
+    <h3>More ideas</h3>
+    <p>See how to use it as a <a href="/classroom-name-picker/">classroom name picker</a> or a <a href="/raffle-winner-picker/">raffle winner picker</a>.</p>
+  </article>
+
+  <Ad n={1} />
+</Play>

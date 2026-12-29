@@ -1,0 +1,17 @@
+---
+import Doc from '../layouts/Doc.astro';
+import { name, owner, email, client, updated } from '../site';
+---
+<Doc title="Terms" description="The rules for using this site.">
+<p>Last updated {updated}. By using {name} you agree to these terms.</p>
+<h2>What you can do</h2>
+<p>You can use the games for free, for fun, at work, in class or at events, and share screenshots and recordings of them. Please don't try to break the site, or use it to harass anyone. Only enter names you have a reason to use.</p>
+<h2>Draws and prizes</h2>
+<p>Winners are picked at random. The site is a visual picker, not a certified lottery or gambling service, and it keeps no official record. If you run a prize draw, you are responsible for following the laws and rules that apply to it.</p>
+<h2>Flashing images</h2>
+<p>The boxing game flashes the screen during knockouts. This can affect people with photosensitive epilepsy. You can turn it off with the "Anime impact frames" setting.</p>
+<h2>No guarantee</h2>
+<p>The site is provided as it is, without warranties. As far as the law allows, {owner} is not liable for losses that come from using it.</p>
+<h2>Contact</h2>
+<p>{email ? <a href={`mailto:${email}`}>{email}</a> : <b>[add contactEmail in site.config.json]</b>}</p>
+</Doc>

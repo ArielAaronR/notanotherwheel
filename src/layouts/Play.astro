@@ -1,0 +1,27 @@
+---
+// A page with a game at the top: header tabs, the game, then the text passed in.
+import Base from './Base.astro';
+import code from '../scripts/play.js?raw';
+import { name } from '../site';
+import { games } from '../games';
+interface Props { game: string; title: string; description: string }
+const { game, title, description } = Astro.props;
+const now = games.find(g => g.id === game)!;
+const data = { '@context': 'https://schema.org', '@type': 'WebApplication', name: `${now.label} | ${name}`, url: new URL(Astro.url.pathname, Astro.site).href, description, applicationCategory: 'GameApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript and WebGL', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } };
+---
+<Base title={title} description={description} hasAds data={data} image={`/img/share-${game}.jpg`}>
+  <a class="skip" href="#play">Skip to the game</a>
+  <header>
+    <p class="brand"><a href="/">{name}</a></p>
+    <nav class="tabs" aria-label="Choose a game">
+      {games.map(({ id, label }) => <a href={`/${id}/`} data-game={id} aria-current={id === game ? 'page' : undefined}><img src={`/img/${id}.webp`} alt="" width="96" height="64"><span>{label}</span></a>)}
+    </nav>
+  </header>
+  <main>
+    <div id="play"><iframe id="game" title={`${now.label} game`} src={`/games/${game}.html`} allow="fullscreen; autoplay; clipboard-write"></iframe></div>
+    <dialog id="leave" aria-labelledby="leave-h"><h2 id="leave-h">A round is still going</h2><p>Leaving now ends it without a winner. Your names stay on the list.</p><div><button id="stay">Keep watching</button><button id="go" class="main">Leave</button></div></dialog>
+    <noscript><p class="warn">The games need JavaScript. Please turn it on and reload the page.</p></noscript>
+    <slot />
+  </main>
+  <script is:inline slot="end" set:html={code} />
+</Base>

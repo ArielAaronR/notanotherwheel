@@ -1,0 +1,10 @@
+---
+import Base from './Base.astro';
+import { name } from '../site';
+interface Props { title: string; heading?: string; description: string; index?: boolean; data?: Record<string, unknown> }
+const { title, heading = title, ...rest } = Astro.props;
+---
+<Base title={`${title} | ${name}`} {...rest}>
+  <header><p class="brand"><a href="/">{name}</a></p></header>
+  <main><article class="doc"><h1>{heading}</h1><slot /></article></main>
+</Base>

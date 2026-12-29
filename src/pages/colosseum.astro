@@ -1,0 +1,34 @@
+---
+import Play from '../layouts/Play.astro';
+import Ad from '../components/Ad.astro';
+import { name } from '../site';
+---
+<Play game="colosseum" title={`Gladiator Name Picker: Colosseum Battle | ${name}`} description="Turn your list of names into gladiators. They fight in a sunny Roman arena until one is left. A free random name picker with a timer and no sign-up.">
+  <article>
+    <h1>A gladiator battle that picks a random name</h1>
+    <p>Your names walk onto the sand as gladiators with swords, spears, tridents and curved blades. They fight in front of a full Colosseum crowd until one is left, wearing the laurel.</p>
+    <ol class="steps">
+      <li><b>Fill the arena</b> Paste up to 1,000 names, one on each line. The list is shared with every game here, so you can switch without typing it again.</li>
+      <li><b>Choose the length</b> A 10-second skirmish works for quick picks. Try a minute or more when you want people to cheer.</li>
+      <li><b>Watch it close in</b> The camera drifts around the arena and moves closer as fighters fall. Drag to look around.</li>
+      <li><b>Crown the winner</b> Keep them on the list for another round, or remove them and draw again.</li>
+    </ol>
+    <p class="row"><a class="cta" href="/boxing/">Try the boxing ring</a></p>
+  </article>
+
+  <Ad n={0} />
+
+  <article>
+    <h2>About the arena</h2>
+    <h3>Does the weapon change who wins?</h3>
+    <p>No. The result is a random draw made when you press start, with the same chance for every line on the list. Weapons and colors only make the fighters easier to follow.</p>
+    <h3>Is it violent?</h3>
+    <p>It is a cartoon. Defeated gladiators fall over, fade into the sand and leave their shields behind. There is no blood.</p>
+    <h3>Which game should I use?</h3>
+    <p>Colosseum is the lighter of the two, so it suits older computers, and it has no flashing knockout effects. Boxing has more detailed fighters and bigger knockouts.</p>
+    <h3>What does the timer do?</h3>
+    <p>It sets the length of the whole battle. More fighters fall early on, so the last few get a proper showdown, and the final one falls as the clock reaches zero.</p>
+  </article>
+
+  <Ad n={1} />
+</Play>

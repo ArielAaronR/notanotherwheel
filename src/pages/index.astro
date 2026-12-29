@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Ad from '../components/Ad.astro';
+import code from '../scripts/home.js?raw';
+import { name } from '../site';
+import { games } from '../games';
+const description = "Paste any list, pick a game and watch it choose a winner. A free randomizer for names, raffles, chores and dinner. Same chance for every entry, no sign-up.";
+const data = { '@context': 'https://schema.org', '@type': 'WebSite', name, url: new URL('/', Astro.site).href, description };
+---
+<Base title={`Randomizer Games and Random Name Picker | ${name}`} description={description} hasAds data={data}>
+  <header><p class="brand"><a href="/" aria-current="page">{name}</a></p></header>
+  <main>
+    <section class="pick"><div>
+      <h1>The randomizer you'll actually want to watch</h1>
+      <p class="lead">Paste any list, pick a game, and see who wins. Every entry has the same chance.</p>
+      <div class="flow">
+        <div class="list">
+          <h2><label for="list">Your list</label></h2>
+          <textarea id="list" maxlength="200000" autocomplete="off" spellcheck="false" placeholder="Names, places to eat, chores. One on each line."></textarea>
+          <p id="count" role="status">Or start with one of these:</p>
+          <div class="chips" id="chips">
+            <button data-list="Tacos,Pizza,Sushi,Burgers,Ramen,Fried chicken,Salad,Leftovers">Dinner</button>
+            <button data-list="Dishes,Laundry,Vacuum,Trash,Bathroom,Groceries">Chores</button>
+            <button data-list="Player 1,Player 2,Player 3,Player 4">Who goes first</button>
+            <button id="undo" class="plain" hidden>Undo</button>
+          </div>
+        </div>
+        <div>
+          <h2>Pick a game</h2>
+          <ul class="cards">
+            {games.map(g => <li><a href={`/${g.id}/`} data-game={g.id}><img src={`/img/card-${g.id}.webp`} alt="" width="720" height="480"><span><b>{g.label}</b>{g.blurb}</span><small>{g.note}</small></a></li>)}
+          </ul>
+        </div>
+      </div>
+    </div></section>
+
+    <article>
+      <h2>Why not just spin a wheel?</h2>
+      <p>A wheel is over in a few seconds, and with a long list the slices get too thin to read. Here every entry becomes a character you can follow, so people have someone to cheer for until the last moment.</p>
+      <ol class="steps">
+        <li><b>Any list works</b> Names, restaurants, movies, teams or prizes. Up to 1,000 entries, one on each line.</li>
+        <li><b>You set the time</b> Take 10 seconds for a quick decision, or a few minutes for a big reveal.</li>
+        <li><b>One list, every game</b> Your list follows you from game to game, so you never paste it twice.</li>
+        <li><b>Draw again</b> Remove the winner after a round and the next prize goes to someone new.</li>
+      </ol>
+    </article>
+
+    <Ad n={0} />
+
+    <article>
+      <h2>Questions people ask</h2>
+      <h3>Is it really random?</h3>
+      <p>Yes. The result is drawn with your browser's secure random number generator when you press start, and every line on your list has the same chance. What you see in the game shows that result and never changes it.</p>
+      <h3>Is my list private?</h3>
+      <p>Your list is saved in this browser so it is there next time. It isn't sent to us, and there is no account. On a shared computer, clear the box before you leave.</p>
+      <h3>Does it cost anything?</h3>
+      <p>No. Every game is free, with no sign-up.</p>
+      <h3>What can I use it for?</h3>
+      <p>Anything you'd use a wheel spinner or a hat full of paper for. There are guides for <a href="/classroom-name-picker/">picking students in class</a> and <a href="/raffle-winner-picker/">drawing raffle winners</a>.</p>
+    </article>
+
+    <Ad n={1} />
+  </main>
+  <script is:inline slot="end" set:html={code} />
+</Base>
