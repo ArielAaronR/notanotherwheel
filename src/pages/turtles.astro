@@ -1,0 +1,36 @@
+---
+import Play from '../layouts/Play.astro';
+import Ad from '../components/Ad.astro';
+import { name } from '../site';
+---
+<Play game="turtles" title={`Turtle Race Name Picker: First to the Sea | ${name}`} description="Turn your list of names into baby turtles. They hatch, race down the beach, and the first into the sea wins. A free random name picker with a timer.">
+  <article>
+    <h1>A turtle race that picks a random name</h1>
+    <p>Every name on your list gets an egg. The eggs crack, the hatchlings scramble down the sand, and the first one into the sea wins. Use it for classroom turns, raffles, chores, or any time a boxing match feels like too much.</p>
+    <ol class="steps">
+      <li><b>Fill the nest</b> Paste up to 1,000 names, one on each line. The list is shared with every game here.</li>
+      <li><b>Set the race length</b> Choose anything from 5 seconds to an hour. The winner reaches the water as the clock hits zero.</li>
+      <li><b>Watch them go</b> Gulls, crabs, naps and wrong turns thin out the pack until only a few are left to sprint for the sea.</li>
+      <li><b>Race again</b> Keep the winner on the list, or remove them and draw another name.</li>
+    </ol>
+    <p class="row"><a class="cta" href="/boxing/">Try the boxing ring</a><a class="cta alt" href="/colosseum/">Try the Colosseum</a></p>
+  </article>
+
+  <Ad n={0} />
+
+  <article>
+    <h2>Questions people ask</h2>
+    <h3>Is the race fair?</h3>
+    <p>Yes. The result is drawn with your browser's secure random number generator when you press start, and every line on the list has the same chance. Being in front early on, or having a bigger shell, changes nothing. A name that appears twice gets two chances, and a button lets you remove the repeats.</p>
+    <h3>Do any turtles get hurt?</h3>
+    <p>No. Gulls carry turtles back to the nest, crabs tip them over, and some just stop for a nap. Nobody gets eaten.</p>
+    <h3>Does it flash?</h3>
+    <p>No. There are no flashing effects. The camera does move and cut between angles. For one steady view, untick <b>Action camera</b> in the side panel.</p>
+    <h3>It runs slowly. What can I do?</h3>
+    <p>Change <b>Graphics</b> to <b>Basic cartoon</b> in the side panel. Closing other tabs helps too, and shorter lists run faster than very long ones.</p>
+    <h3>Where do my names go?</h3>
+    <p>The game keeps the list in this browser so it is there next time. It isn't sent to us, and there is no account. On a shared computer, press <b>Clear</b> above the names and beside the winners before you leave.</p>
+  </article>
+
+  <Ad n={1} />
+</Play>

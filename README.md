@@ -1,6 +1,6 @@
 # Not Another Wheel
 
-A randomizer site with watchable games. The home page has the list box and the game menu; each game has its own page (`/boxing/`, `/colosseum/`). Built with [Astro](https://astro.build), hosted on Netlify, no server or database.
+A randomizer site with watchable games. The home page has the list box and the game menu; each game has its own page (`/boxing/`, `/colosseum/`, `/turtles/`). Built with [Astro](https://astro.build), hosted on Netlify, no server or database.
 
 ## 1. Fill in `site.config.json`
 
@@ -61,6 +61,7 @@ Don't click your own ads. The ad spaces sit well below the games because Google 
 | `src/games.ts` | The list of games behind the menu, tabs and footer |
 | `src/layouts/Play.astro` | Header, tabs and game frame |
 | `games/` | The games (plain HTML, CSS and JavaScript) |
+| `tools/turtle-models.mjs` | Sculpts the turtle game's 3D shapes. Run it only to change a shape; it rewrites `games/turtles-models.js` |
 | `hosting.mjs` | Security policy, `_headers`, `robots.txt`, `ads.txt` |
 | `public/licenses/` | License texts for three.js and the fonts. Keep these online. |
 
