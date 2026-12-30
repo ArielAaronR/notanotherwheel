@@ -18,7 +18,7 @@ function policy(html, client) {
   return lock + (code.length ? `script-src ${code.join(' ')}; ` : '') + "style-src 'self'; font-src 'self'; img-src 'self'; frame-src 'self'; frame-ancestors 'none'";
 }
 
-export default ({ client, site }) => ({
+export default ({ client, ads, site }) => ({
   name: 'hosting-files',
   hooks: {
     // the games are ready-made files: serve them as they are while developing
@@ -59,7 +59,7 @@ export default ({ client, site }) => ({
       const live = !process.env.CONTEXT || process.env.CONTEXT === 'production';
       put('robots.txt', live ? `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap-index.xml\n` : 'User-agent: *\nDisallow: /\n');
       if (client) put('ads.txt', `google.com, ${client.slice(3)}, DIRECT, f08c47fec0942fa0\n`);
-      console.log(`Ready for ${site}. Ads: ${client ? 'on' : 'off'}.`);
+      console.log(`Ready for ${site}. Ads: ${ads ? 'on' : client ? 'off, ads.txt published' : 'off'}.`);
     },
   },
 });

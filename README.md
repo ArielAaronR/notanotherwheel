@@ -11,7 +11,7 @@ A randomizer site with watchable games. The home page has the list box and the g
 | `contactEmail` | Shown on the privacy and terms pages. Fill this in before launch. |
 | `ownerName` | You or your business, for the copyright line and terms. |
 | `googleSiteVerification` | Optional. The code from Google Search Console's HTML tag. |
-| `ads` | See step 4. Leave it empty until AdSense approves you. |
+| `ads` | See step 4. The ID alone publishes `ads.txt`; ads start once you add a slot number. |
 
 Everything in this file is public. Never put passwords or keys in it.
 
@@ -36,9 +36,9 @@ Every push to `main` updates the site. Preview deploys are hidden from search en
 
 ## 4. Turn on ads
 
-1. Apply to Google AdSense with your own domain, once the site is live.
+1. Apply to Google AdSense with your own domain, once the site is live. Fill in `googleClient` (`ca-pub-` and 16 digits), leave the slots empty and push. The build publishes `ads.txt` with no ads, so choose the ads.txt method when AdSense asks you to prove you own the site.
 2. When approved, create two display ad units.
-3. Fill in `googleClient` (`ca-pub-` and 16 digits) and the two slot numbers, then push. The build creates `ads.txt`, switches the privacy page to its ads version and adds a Privacy choices button.
+3. Fill in the two slot numbers and `contactEmail`, then push. The build switches the privacy page to its ads version and adds a Privacy choices button.
 4. In AdSense, open **Privacy & messaging** and publish the European regulations message (and the US states message if you need it).
 5. Open the live site and check the browser console. If ads are blocked, look for "Content Security Policy" messages.
 

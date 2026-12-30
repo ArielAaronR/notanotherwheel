@@ -13,5 +13,5 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'never' },
-  integrations: [sitemap({ filter: p => !/\/(privacy|terms|credits)\/$/.test(p) }), hosting({ client: cfg.ads?.googleClient || '', site })],
+  integrations: [sitemap({ filter: p => !/\/(privacy|terms|credits)\/$/.test(p) }), hosting({ client: cfg.ads?.googleClient || '', ads: !!(cfg.ads?.slotBelowGuide || cfg.ads?.slotBelowQuestions), site })],
 });
