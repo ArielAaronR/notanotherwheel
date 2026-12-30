@@ -4,3 +4,9 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# The classroom page was removed; old links go to the home page
+[[redirects]]
+  from = "/classroom-name-picker/*"
+  to = "/"
+  status = 301

@@ -47,7 +47,7 @@ Don't click your own ads. The ad spaces sit well below the games because Google 
 ## 5. Get found on Google
 
 1. Add the site in Google Search Console and submit `https://YOUR-SITE/sitemap-index.xml`.
-2. Add helpful pages over time: copy `src/pages/classroom-name-picker.astro`, change the text, and link to it from the footer in `src/layouts/Base.astro`.
+2. Add helpful pages over time: copy `src/pages/raffle-winner-picker.astro`, change the text, and link to it from the footer in `src/layouts/Base.astro`.
 
 ## Working on it
 

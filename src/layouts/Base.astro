@@ -38,7 +38,7 @@ const url = new URL(Astro.url.pathname, Astro.site).href, img = new URL(image, A
     <footer>
       <p>© {new Date().getFullYear()} {owner}</p>
       <nav aria-label="Site">
-        <a href="/">All games</a>{games.map(g => <a href={`/${g.id}/`}>{g.label}</a>)}<a href="/classroom-name-picker/">For classrooms</a><a href="/raffle-winner-picker/">For raffles</a>
+        <a href="/">All games</a>{games.map(g => <a href={`/${g.id}/`}>{g.label}</a>)}<a href="/raffle-winner-picker/">For raffles</a>
         <a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/credits/">Credits</a>
         {email && <a href={`mailto:${email}`}>Contact</a>}
         {client && hasAds && <button id="choices">Privacy choices</button>}

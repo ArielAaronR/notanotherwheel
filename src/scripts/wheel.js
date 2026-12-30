@@ -1,4 +1,4 @@
-// Turns the grid of games into a wheel you can drag, flick or spin. Without this script the grid stays as it is.
+// Adds a Grid/Wheel switch. The wheel can be dragged, flicked or spun. Without this script the grid stays as it is.
 (() => {
   const $ = id => document.getElementById(id), ul = $('games'), cards = [...ul.children], links = cards.map(c => c.firstElementChild), n = cards.length;
   if (n < 3) return;
@@ -98,8 +98,9 @@
   });
   stage.addEventListener('keydown', e => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d || flat) return;
-    e.preventDefault(); links[mod(Math.round(target) + d)].focus({ preventScroll: true });
+    e.preventDefault(); const i = mod(Math.round(target) + d); to(nearest(i)); links[i].focus({ preventScroll: true });
   });
   new ResizeObserver(size).observe(stage); size();
-  try { if (localStorage.getItem('naw-view') === 'grid') show(true); } catch {}
+  let saved = null; try { saved = localStorage.getItem('naw-view'); } catch {}
+  show(saved !== 'wheel'); // everyone starts on the grid unless they chose the wheel last time
 })();
