@@ -51,7 +51,7 @@ function rhythm(run,v,left){
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 const whoosh=(v=.2)=>{if(every('whoosh',90))play('whoosh',v*1.3)};
 const paper=(v=.4,at=0)=>{if(every('paper',60))play('paper',v,at)};
-const bonk=()=>{play('bonk',.6);if(every('boing',500))play('boing',.4,.05);paper(.55,.02)};
+const bonk=()=>{play('snip',.75);play('bonk',.35,.03);if(every('boing',500))play('boing',.4,.05);paper(.55,.02)};
 const yelp=(v=.3)=>{if(every('yelp',1600))play('yelp',v,.05,1,.12)};
 const snort=(v=.5)=>{if(every('snort',900))play('snort',v)};
 const horn=()=>{play('moo',.6,0,1,.03);drum(0,.6)};
@@ -347,18 +347,29 @@ function street(S,q,mat){
     fly:part(S,new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color:'#ffe08a',fog:false}),90,false)};
 }
 let G0={};
-/* ---------- you: a bull folded from brown card, seen from just behind your own horns. Points at -z ---------- */
+// a flat outline given some thickness, z0 to z1
+function slab(c,P,z0,z1){let A=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];A+=p[0]*q[1]-q[0]*p[1]});const Q=A<0?P.slice().reverse():P;return[[c,...Q.map(p=>[...p,z1])],[c,...Q.map(p=>[...p,z0]).reverse()],...Q.map((p,i)=>{const q=Q[(i+1)%Q.length];return[c,[...p,z0],[...q,z0],[...q,z1],[...p,z1]]})]}
+/* ---------- you: a bull folded from brown card, with scissor blades for horns, seen from just behind them. Points at -z ---------- */
 function bullParts(S,mat){
-  const T=THREE,B='#7a4630',B2='#8b553b',DK='#41231a',PINK='#e0a78e',HORN='#fbe9c2',mesh=(s,p)=>{const g=fold(s),o=new T.Mesh(g,mat),l=new T.Mesh(g,ink);o.castShadow=true;o.frustumCulled=l.frustumCulled=false;p.add(o,l);return o},ink=inkMat(1.3),neck=new T.Group(),legs=[-1,1].map(()=>new T.Group());
+  const T=THREE,B='#7a4630',B2='#8b553b',DK='#41231a',PINK='#e0a78e',mesh=(s,p)=>{const g=fold(s),o=new T.Mesh(g,mat),l=new T.Mesh(g,ink);o.castShadow=true;o.frustumCulled=l.frustumCulled=false;p.add(o,l);return o},ink=inkMat(1.3),neck=new T.Group(),legs=[-1,1].map(()=>new T.Group());
   const s=loft((i,j)=>i>3?PINK:(j===0||j===7)?B2:B,[hoop(16,25,20),hoop(-8,28,22),hoop(-34,24,19,8,-7),hoop(-60,17,14,8,-19),hoop(-68,19,15,8,-23),hoop(-86,17,14,8,-27),hoop(-93,10,8,8,-28)]);
-  const horn=tube(HORN,[[24,11,-4,9],[44,13,-7,8.8],[63,22,-18,7.4],[74,39,-34,5.4],[74,58,-50,3],[69,70,-60,.5]],6).map((q,i)=>[i>=18&&i<30||i===31?'#5a3d38':i<6?'#e6c68e':HORN,...q.slice(1)]);
-  const ear=[[B2,[27,4,8],[50,8,14],[60,-3,16],[40,-4,6]],[PINK,[32,3,8.5],[49,5,13.5],[55,-2,15],[40,-2,8]],[B,[27,4,8],[40,-4,6],[32,-8,4]]];
   const mop=[];for(let i=0;i<7;i++){const x=(i-3)*5,z=4-(i%2)*9,y=25-Math.abs(i-3)*1.6;const w=5,c=i&1?'#59321f':'#6a3d28',c2=i&1?'#6a3d28':'#4d2a1b',q=hash(i,3)*2-2;mop.push([c,[x-w,y-3,z+12],[x+w,y-3,z+12],[x,y+4+q,z]],[c2,[x+w,y-3,z+12],[x+w*.8,y-1,z-6],[x,y+4+q,z]],[c2,[x-w*.8,y-1,z-6],[x-w,y-3,z+12],[x,y+4+q,z]],[c,[x+w*.8,y-1,z-6],[x-w*.8,y-1,z-6],[x,y+4+q,z]],[c2,[x-w*.8,y-1,z-6],[x+w*.8,y-1,z-6],[x+(i-3)*.8,y-5,z-20]])}
   const nose=[];for(const e of[-1,1])nose.push([DK,[e*4,-16,-83],[e*11,-17,-81],[e*10,-15,-77],[e*5,-14.5,-78]]);for(let i=0;i<8;i++){const a=i/8*TAU,b=(i+1)/8*TAU,p=(t,r,z)=>[Math.sin(t)*r,-34+Math.cos(t)*r,z];nose.push(['#ffc933',p(a,8,-95),p(b,8,-95),p(b,11,-95),p(a,11,-95)])}
   for(const e of[-1,1])nose.push(disc('#ffffff',0,0,0,6.5,8).map((v,j)=>j?[e*(25.5-v[0]*.25),2+v[1],-22+v[0]]:v),disc(INKY,0,0,0,3.4,6).map((v,j)=>j?[e*(26.4-v[0]*.25),2+v[1],-24+v[0]]:v));
-  mesh([...s,...horn,...mirror(horn),...ear,...mirror(ear),...mop,...nose],neck);S.add(neck);
+  // horns: bone at the root, then a curved steel blade with its cutting edge on the inside. Each turns at its root, so the pair snips
+  // The hinge: two brown plates grow out of the skull, the round end of the horn sits between them, and a gold pin goes through all three
+  const round=(R,n=12)=>[...Array(n)].map((_,i)=>[Math.cos(i/n*TAU)*R,Math.sin(i/n*TAU)*R]),plate=[[-17,-13],[-4,-11.5],[5,-9.6],[9.6,-5],[11,0],[9.6,5],[5,9.6],[-4,9.5],[-17,4]],
+    hinge=[...slab(B,plate,7.6,11.5),...slab(B,plate,-11.5,-7.6),...slab('#8d9bab',round(4.6,8),11.5,13.4),...slab('#d5dee8',round(2.6,8),13.4,14.4)];
+  const STEEL='#a9b8ca',HI='#c6d2df',EDGE='#f6fafd',BONE='#fbe9c2',L=[[30,3,10],[42,11,10.5],[51,25,10],[54,42,9],[51,60,7.4],[43,77,5],[31,93,.3]],horn=()=>{
+    const o=[...slab('#efd6a4',round(9.6),-7,7),...tube(BONE,[[3,0,0,8.4],[13,0,0,9.8],[24,1.5,0,10],[33,5,0,9.6]],7),...tube('#ffc933',[[28,2,0,11.6],[34,6,0,11.6]],7)];
+    const row=L.map(([x,y,w],k)=>{const a=L[Math.max(0,k-1)],b=L[Math.min(L.length-1,k+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),nx=dy/l,ny=-dx/l,t=.35*w,p=(u,z)=>[x+nx*u*w,y+ny*u*w,z];return{s:p(1,t),S:p(1,-t),m:p(-.25,t*.9),M:p(-.25,-t*.9),e:p(-1,.2),E:p(-1,-.2)}});
+    for(let k=1;k<row.length;k++){const a=row[k-1],b=row[k];o.push([k&1?STEEL:HI,a.s,b.s,b.m,a.m],[EDGE,a.m,b.m,b.e,a.e],[STEEL,a.M,b.M,b.S,a.S],[EDGE,a.E,b.E,b.M,a.M],['#8494a8',a.S,b.S,b.s,a.s])}return o},
+    blade=[1,-1].map(e=>{const h=new T.Group(),g=new T.Group();mesh(e>0?horn():mirror(horn()),g);mesh(e>0?hinge:mirror(hinge),h);h.position.set(e*28,13,-19+e*.8);h.rotation.x=-.62;h.scale.setScalar(1.12);h.add(g);neck.add(h);return g});
+  // ears, below the horns and turned back so you can see them from here
+  const ears=[1,-1].map(e=>{const g=new T.Group(),f=[...slab(B2,[[-4,-5],[14,-14],[36,-15],[58,-3],[40,9],[16,10],[-4,6]],-1.6,1.6),...slab(PINK,[[10,-7],[34,-9.5],[49,-3],[36,3.5],[14,4.5]],1.6,2.6)];mesh(e>0?f:mirror(f),g);g.position.set(e*22,7,4);g.rotation.x=-.35;neck.add(g);return g});
+  mesh([...s,...tube(B,[[-27,10,-18,9.5],[-13,14,-19,12],[13,14,-19,12],[27,10,-18,9.5]],8),...mop,...nose],neck);S.add(neck);
   legs.forEach((g,i)=>{mesh([...tube(B,[[0,10,0,17],[0,-32,-4,12],[0,-58,-2,8.5],[0,-92,0,7.5]],6),...loft(DK,[ring(-108,13,14,6,0,-4),ring(-90,8.5,9,6)])],g);S.add(g)});
-  const body=mesh(loft(B,[hoop(30,42,44),hoop(70,52,56),hoop(150,50,52),hoop(250,46,48),hoop(290,26,30)]),S);return{neck,legs,body};
+  const body=mesh(loft(B,[hoop(30,42,44),hoop(70,52,56),hoop(150,50,52),hoop(250,46,48),hoop(290,26,30)]),S);return{neck,legs,body,blade,ears};
 }
 function world(q){
   const T=THREE,R=new T.WebGLRenderer({canvas:$('gl'),antialias:!q,powerPreference:'high-performance'}),S=new T.Scene();
@@ -445,7 +456,11 @@ function camera(dt){
   c.position.set(bx+sx,CAM+bob+idle+sy-won*52,0);c.rotation.set(-.24+G.lift+(g?Math.cos(ph)*.008*k:0)+won*.12,G.yaw-bv*.00022,sway-bv*.00012);c.updateMatrixWorld();
   // head: dips before a hit, flicks up after it
   const flick=a>=0&&a<1?Math.sin(Math.min(1,a/.16)*Math.PI/2)*Math.exp(-Math.max(0,a-.16)*5.5):0,am=calm.matches?.35:1;
-  B.neck.position.set(bx*1+bv*.012,CAM-(G.near?112:98)-won*40+bob*.55-duck*7*am+flick*10*am,G.near?-112:-88);B.neck.rotation.set(.16+Math.cos(ph)*.035*k*(g?1:.4)-duck*.22*am+flick*.5*am,-bv*.0005+(mode==='idle'?Math.sin(now*.7)*.05:0),-bv*.0004+won*Math.sin(now*2)*.05);
+  B.neck.position.set(bx*1+bv*.012,CAM-(G.near?104:90)-won*34+bob*.55-duck*7*am+flick*10*am,G.near?-146:-118);B.neck.rotation.set(.27+Math.cos(ph)*.035*k*(g?1:.4)-duck*.22*am+flick*.5*am,-bv*.0005+(mode==='idle'?Math.sin(now*.7)*.05:0),-bv*.0004+won*Math.sin(now*2)*.05);
+  // the blades swing wide on the way in and snap shut on the catch
+  // like a claw: the horns swing wide on the way in, clamp shut on the catch, hold, then ease open
+  const shut=a>=0&&a<1?step(0,.06,a)*(1-step(.2,.56,a)):0,fid=mode==='idle'&&!calm.matches?Math.max(0,Math.sin(now*1.3)*Math.sin(now*5.2))*.22:0,open=lerp(.02+duck*.34+won*.12+Math.sin(ph)*.03*k-fid,-.62+(shut>.98?Math.sin(now*60)*.012:0),shut);B.blade[0].rotation.z=-open;B.blade[1].rotation.z=open;
+  B.ears.forEach((g,i)=>{const e=i?-1:1,tw=mode==='idle'&&!calm.matches?Math.max(0,Math.sin(now*1.1+i*2)-.8)*Math.sin(now*22)*1.2:0;g.rotation.z=e*(-.08+Math.sin(ph+.6)*.2*k+shut*.35+tw)});
   B.body.position.set(bx,CAM-78-won*90+bob*.4,0);B.legs.forEach((l,i)=>{const e=i?1:-1,q=ph+i*.9,paw=mode==='intro'&&i?Math.max(0,Math.sin(now*9))*.55:0;l.position.set(bx+e*36,CAM-76-won*110+Math.max(0,Math.cos(q))*14*k,-28);l.rotation.x=Math.sin(q)*.95*k+paw});
 }
 function paint(t){
@@ -487,14 +502,14 @@ function aimAt(s){
   s.set=true;const near=alive.filter(f=>f.d<1500&&!f.hunt),lead=s.miss?near[pick(near.length||1)]:s.v[0];if(s.miss){s.dodge=lead;if(!lead)return}
   const g=s.v.length;s.x=clamp(lead.x*.75,-165,165);(s.miss?[lead]:s.v).forEach((f,i)=>f.hunt={t:s.t,x:s.miss?s.x*1.05:s.x+(g>1?rnd(150,-150):rnd(26,-26)),d:s.miss?205:g>1?rnd(150+Math.min(330,g*5),150):158,from:elp})
 }
-const WORDS=['¡OLÉ!','BOING!','¡ZAS!','FWIP!','WHEEE!','¡AY!','FLIP!'];
+const WORDS=['SNIP!','¡OLÉ!','BOING!','¡ZAS!','SNIP!','WHEEE!','¡AY!'];
 function strike(s){
   const say=document.createElement('p');
   if(s.miss){const f=s.dodge;whoosh(.3);if(f&&!f.out&&f.hunt){f.jump={t:now,side:f.x>s.x?1:-1,x:f.x};f.hunt=null;say.textContent=`${f.name} jumps clear`}}
   else{const g=s.v.length;toss=now;bonk();yelp();if(lively())shake=Math.min(9,5+g*.4);s.v.forEach((f,i)=>{if(f.hunt){f.x=f.hunt.x;f.d=f.hunt.d}f.hunt=f.jump=null;const kind=['plane','ball','flat'][pick(g>12?2:3)],e=f.x>s.x?1:-1;
       f.out={t:now,kind,fold:0,grow:0,many:g>6,pitch:-.35,yaw:Math.PI,roll:0,e};f.vx=(f.x-s.x)*1.1+rnd(110,20)*e;f.vy=rnd(790,640);f.vd=rnd(330,190);f.wx=rnd(9,5)*(Math.random()<.5?1:-1);f.wz=rnd(5,-5);if(f.li)f.li.className='out'});
     puff(s.x,170,Math.min(60,16+g*4),1);for(let i=0;i<5;i++)stars.push({x:s.x+rnd(50,-50),y:rnd(190,110),d:175,vx:rnd(260,-260),vy:rnd(420,180),t:now,a:rnd(6)});
-    alive=alive.filter(f=>!f.out);say.textContent=g===1?`${s.v[0].name} is tossed`:`${g} runners tossed`;
+    alive=alive.filter(f=>!f.out);say.textContent=g===1?`${s.v[0].name} is snipped`:`${g} runners snipped`;
     const ul=$('roster');for(const f of s.v)if(f.li)ul.append(f.li);words.push({x:s.x,t:rt,w:WORDS[pick(WORDS.length)],big:alive.length===1})}
   if(say.textContent){$('feed').append(say);while($('feed').children.length>4)$('feed').firstChild.remove()}
   si++;arrange();si--;

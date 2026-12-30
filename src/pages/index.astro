@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Ad from '../components/Ad.astro';
 import code from '../scripts/home.js?raw';
+import wheelCode from '../scripts/wheel.js?raw';
 import { name } from '../site';
 import { games } from '../games';
 const description = "Paste any list, pick a game and watch it choose a winner. A free randomizer for names, raffles, chores and dinner. Same chance for every entry, no sign-up.";
@@ -26,10 +27,22 @@ const data = { '@context': 'https://schema.org', '@type': 'WebSite', name, url: 
           </div>
         </div>
         <div>
-          <h2>Pick a game</h2>
-          <ul class="cards">
+          <div class="head">
+            <h2>Pick a game</h2>
+            <div class="views" id="views" role="group" aria-label="Show the games as" hidden>
+              <button data-view="wheel" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5V12l9 2.9M12 12l5.6 7.7M12 12l-5.6 7.7M12 12l-9-2.9"/></svg>Wheel</button>
+              <button data-view="grid" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="2.5" y="2.5" width="8.5" height="8.5" rx="2"/><rect x="13" y="2.5" width="8.5" height="8.5" rx="2"/><rect x="2.5" y="13" width="8.5" height="8.5" rx="2"/><rect x="13" y="13" width="8.5" height="8.5" rx="2"/></svg>Grid</button>
+            </div>
+          </div>
+          <p class="wink" hidden>OK, one wheel. But only for choosing the game.</p>
+          <ul class="cards" id="games">
             {games.map(g => <li><a href={`/${g.id}/`} data-game={g.id}><img src={`/img/card-${g.id}.webp`} alt="" width="720" height="480"><span><b>{g.label}</b>{g.blurb}</span><small>{g.note}</small></a></li>)}
           </ul>
+          <div class="turn" id="turn" hidden>
+            <button id="prev" aria-label="Previous game">‹</button><a class="cta" id="go" href={`/${games[0].id}/`}>Play {games[0].label}</a><button id="next" aria-label="Next game">›</button>
+            <button id="spin">Can't decide? Spin it</button>
+            <p id="landed" role="status"></p>
+          </div>
         </div>
       </div>
     </div></section>
@@ -62,4 +75,5 @@ const data = { '@context': 'https://schema.org', '@type': 'WebSite', name, url: 
     <Ad n={1} />
   </main>
   <script is:inline slot="end" set:html={code} />
+  <script is:inline slot="end" set:html={wheelCode} />
 </Base>
