@@ -18,6 +18,7 @@
   <div id="hud"><div id="clock">0:30</div><div id="left"></div><div id="bar"><i></i></div></div>
   <div class="tools">
     <button id="muted" aria-pressed="true" aria-label="Sound" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 8.5a5 5 0 010 7M19 6a9 9 0 010 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+    <button id="view" aria-pressed="false" aria-label="View from above" title="View from above (V)"><svg viewBox="0 0 24 24"><path d="M2.500 7.500C5 4 8.300 2.500 12 2.500s7 1.500 9.500 5c-2.500 3.500-5.800 5-9.500 5s-7-1.500-9.500-5z"/><circle cx="12" cy="7.500" r="2"/><path d="M12 15.500V22M8.500 18.800L12 22l3.500-3.200"/></svg></button>
     <button id="full" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   </div>
   <div id="feed"></div>
@@ -54,6 +55,7 @@
     <input id="vol" type="range" min="0" max="100" value="80" aria-label="Volume">
     <label class="chk"><input id="drums" type="checkbox" checked> Spanish beat during the round</label>
     <label class="pick" for="gfx">Graphics <select id="gfx"><option value="auto">Automatic</option><option value="2">High</option><option value="1">Medium</option><option value="0">Basic</option></select></label>
+    <label class="chk"><input id="above" type="checkbox"> View from above</label>
     <label class="chk"><input id="action" type="checkbox" checked> Action camera</label>
     <p class="note" id="actionnote">Gallops, shakes and comic words. Turn it off for a smooth, steady run.</p>
   </div>
