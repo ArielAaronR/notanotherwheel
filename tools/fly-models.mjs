@@ -31,14 +31,15 @@ const arm = (x, y, z) => line(x, y, z, [[0, 0, 0, 2.6], [9, 5, 11, 2.3], [4, -11
 const dark = () => hex('#2a2430');
 const wing = (x, y, z) => flat(x, y, z, [[0, 0, 0, 4], [16, 0, -14, 11], [36, 0, -32, 15], [48, 0, -43, 11]], 9);
 const wingC = (x, y, z) => { const u = x * .72 - z * .69, v = x * .69 + z * .72; return blend(hex('#f4fbff'), hex('#6d87a8'), max(exp(-((v / 1.1) ** 2)), exp(-(((abs(v) - u * .13) / 1.1) ** 2)), exp(-(((u - 38) / 1.2) ** 2)) * .8)); };
-/* ---- a rubber-gloved fist round a handle that runs along z; the swatter is at +z, the arm at -z ---- */
-function glove(x, y, z) {
+/* ---- a rubber-gloved right fist round a handle that runs along z, thumb on top, fingers curled under; the swatter is at +z, the arm at -z ---- */
+function glove(x, Y, z) {
+  const y = -Y; // modelled palm-up, then turned over
   let d = box(x, y, z, [-17, 3, 0], [10, 17, 33], 9); d = smin(d, cap(x, y, z, [-15, 3, -24], [-9, 2, -70], 19, 17), 10);
   for (let i = 0; i < 4; i++) { const Z = 25 - i * 16; d = smin(d, line(x, y, z, [[-16, 13, Z, 8.6], [2, 20, Z + 1, 8.6], [17, 10, Z + 1, 8.2], [17, -8, Z, 7.8], [4, -15, Z - 1, 7]], 3), 2.2); }
   d = smin(d, line(x, y, z, [[-19, -6, -16, 10], [-10, -20, 4, 9.5], [6, -24, 20, 8.5], [14, -23, 27, 7.6]], 4), 3);
   const w = cap(x, y, z, [-9.5, 2, -66], [-4, 0, -101], 21, 27) + .8 * cos(z * 1.1); d = smin(d, w, 3); d = smin(d, max(hypot(x + 4, y) - 30.5, abs(z + 99) - 4), 2);
-  return max(d, -(max(hypot(x + 4, y) - 25, z + 92))); }
-const gloveC = (x, y, z) => blend(hex('#ffc917'), hex('#e08a00'), sm(-60, -70, z) * .25 + (hypot(x + 4, y) < 26 && z < -90 ? .9 : 0));
+  return max(d, -(max(hypot(x + 4, y) - 21, z + 92))); }
+const gloveC = (x, y, z) => blend(hex('#ffc917'), hex('#e08a00'), sm(-60, -70, z) * .25 + (hypot(x + 4, y) < 22 && z < -90 ? .9 : 0));
 /* ---- picnic food ---- */
 const melon = (x, y, z) => { const r = hypot(x, y - 78); return smax(smax(r - 80, abs(z) - 19, 5), y - 74, 5) + .3 * noise(x * .3, y * .3, z * .3); };
 const melonC = (x, y, z) => { const r = hypot(x, y - 78); if (r > 75) return blend(hex('#1f7a35'), hex('#6fbf4b'), sm(.45, .6, noise(atan2(y - 78, x) * 9, 2, z * .1))); if (r > 68) return hex('#f2f6cf');
@@ -88,7 +89,7 @@ add('body', body, bodyC, [-23, 5, -61, 23, 63, 45], 1.8, 4);
 add('legs', legs, dark, [-41, -2, -35, 41, 31, 7], 1.5, 2.6);
 add('arm', arm, dark, [-5, -16, -5, 15, 10, 27], 1.1, 2.2);
 add('wing', wing, wingC, [-6, -4, -60, 65, 4, 10], 1.9, 2.6);
-add('glove', glove, gloveC, [-40, -36, -107, 40, 34, 46], 2.7);
+add('glove', glove, gloveC, [-40, -40, -107, 40, 40, 46], 2.5);
 add('melon', melon, melonC, [-84, -5, -24, 84, 80, 24], 3.4);
 add('donut', donut, donutC, [-78, -4, -78, 78, 62, 78], 3);
 add('cupcake', cupcake, cupcakeC, [-49, -3, -49, 49, 130, 49], 3);

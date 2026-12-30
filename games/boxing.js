@@ -18,77 +18,54 @@ const names=()=>parse(st.text);
 function pick(n){const lim=Math.floor(2**32/n)*n,b=new Uint32Array(1);do crypto.getRandomValues(b);while(b[0]>=lim);return b[0]%n}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=pick(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 
-/* ---------- sound (all synthesised, no audio files) ---------- */
-let ac,master,hall,crowdGain,crowdHi,noise,claps,nextBeat=0,beat=0,lastTick=99,duelled=false,warned=false;const gate={};
-const every=(k,ms)=>{const n=performance.now();if(n-(gate[k]||0)<ms)return false;gate[k]=n;return true}; // stops big fights piling up
+/* ---------- sound: short recordings from boxing-sounds.js, which loads on its own so it never holds up the game ---------- */
+let ac,master,clips=null,beatSrc=null,lastTick=99,duelled=false,warned=false;const gate={},beds={},lastOf={};
+const every=(k,ms)=>{const n=performance.now();if(n-(gate[k]||0)<ms)return false;gate[k]=n;return true}; // stops busy moments piling up
 const level=()=>st.sound?Math.pow(st.vol,1.5)*1.1:0;
-function buffer(sec,fn){const b=ac.createBuffer(1,ac.sampleRate*sec|0,ac.sampleRate);fn(b.getChannelData(0),ac.sampleRate);return b}
+const on=()=>ac&&st.sound&&st.vol>0;
 function audio(){
   if(ac){if(ac.state!=='running')ac.resume?.();return}
   try{
     ac=new (window.AudioContext||window.webkitAudioContext)();
     master=ac.createGain();master.gain.value=level();const lim=ac.createDynamicsCompressor();lim.threshold.value=-12;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.18;const out=ac.createGain();out.gain.value=.78;master.connect(lim).connect(out).connect(ac.destination);
-    noise=buffer(3,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
-    // stone arena echo
-    hall=ac.createConvolver();hall.buffer=buffer(1.5,d=>{for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3.2)});const wet=ac.createGain();wet.gain.value=.32;hall.connect(wet).connect(master);
-    claps=buffer(5,(d,r)=>{for(let c=0;c<1500;c++){const at=Math.random()*(d.length-900)|0,v=rnd(.32,.06),l=rnd(.006,.002)*r;for(let i=0;i<900;i++)d[at+i]+=(Math.random()*2-1)*v*Math.exp(-i/l)}});
-    const bed=(f,q)=>{const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b).connect(g).connect(master);s.start(0,Math.random()*2);return g};
-    crowdGain=bed(520,.7);crowdHi=bed(1500,.9);
+    unpack();
   }catch{ac=null}
 }
-const on=()=>ac&&st.sound&&st.vol>0;
-function env(vol,len,at,atk=.004,echo=true){const g=ac.createGain(),t=ac.currentTime+at;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(len,atk+.01));g.connect(master);if(echo)g.connect(hall);return[g,t]}
-function tone(type,f0,f1,len,vol,at=0,atk,echo){
-  if(!on())return;const [g,t]=env(vol,len,at,atk,echo),o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);o.connect(g);o.start(t);o.stop(t+len+.03);
+function unpack(){
+  if(clips||!ac||!window.SOUNDS)return;clips={};
+  for(const [k,s] of Object.entries(window.SOUNDS))s.data.forEach((d,i)=>{const t=atob(d),b=new Uint8Array(t.length);for(let j=0;j<t.length;j++)b[j]=t.charCodeAt(j);
+    ac.decodeAudioData(b.buffer,a=>{const c=a.getChannelData(0);let o=0;while(!s.loop&&o<c.length&&Math.abs(c[o])<.012)o++;(clips[k]??=[])[i]={a,o:o/a.sampleRate,loop:s.loop}},()=>{})}); // o skips the silence mp3 puts first
 }
-function hiss(type,f0,f1,q,len,vol,at=0,atk,echo,src=noise){
-  if(!on())return;const [g,t]=env(vol,len,at,atk,echo),s=ac.createBufferSource(),b=ac.createBiquadFilter();s.buffer=src;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(f1,t+len);s.connect(b).connect(g);s.start(t,Math.random()*1.2);s.stop(t+len+.03);
+// play one recording, never the same take twice in a row, with a touch of pitch change so repeats don't sound mechanical
+function play(k,v=1,at=0,rate=1,vary=.05){
+  if(!on())return;const set=clips?.[k]?.filter(Boolean);if(!set?.length)return;let i=Math.random()*set.length|0;if(set.length>1&&i===lastOf[k])i=(i+1)%set.length;lastOf[k]=i;
+  const c=set[i],s=ac.createBufferSource(),g=ac.createGain();s.buffer=c.a;s.playbackRate.value=rate*(1+rnd(vary,-vary));g.gain.value=v;s.connect(g).connect(master);s.start(ac.currentTime+at,c.o);
 }
-// a crowd of voices: detuned buzzes shaped by a vowel
-function voices(n,lo,hi,bend,len,vol,vowel=700,at=0){
-  if(!on())return;const [g,t]=env(vol,len,at,len*.18),b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=vowel;b.Q.value=.9;b.connect(g);
-  for(let i=0;i<n;i++){const o=ac.createOscillator(),f=rnd(hi,lo),d=rnd(.12);o.type='sawtooth';o.frequency.setValueAtTime(f,t+d);o.frequency.linearRampToValueAtTime(f*bend*rnd(1.05,.95),t+len);o.connect(b);o.start(t+d);o.stop(t+len+.03)}
+function looped(k){const c=clips?.[k]?.[0];if(!c)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=c.a;s.loop=true;s.loopStart=.1;s.loopEnd=.1+c.loop;g.gain.value=0;s.connect(g).connect(master);s.start(0,.1);return{s,g:g.gain}}
+function bed(k,v){const b=beds[k]??=looped(k);b?.g.setTargetAtTime(v,ac.currentTime,.15)}
+// the beat starts fresh each round and hurries up near the end
+function rhythm(run,v,left){
+  if(run&&st.drums){beatSrc??=looped('beat');beatSrc?.g.setTargetAtTime(v,ac.currentTime,.05);beatSrc?.s.playbackRate.setTargetAtTime(left<5?1.16:left<10?1.08:1,ac.currentTime,.3)}
+  else if(beatSrc){const b=beatSrc;beatSrc=null;b.g.setTargetAtTime(0,ac.currentTime,.12);b.s.stop(ac.currentTime+1)}
 }
-function bell(at=0,v=.3){[[1,1,1.9],[2.02,.55,1.3],[2.74,.4,1],[4.1,.25,.6],[5.4,.15,.35]].forEach(([r,k,l])=>tone('sine',830*r,828*r,l,v*k,at,.001));hiss('highpass',5000,3500,.5,.03,v,at,.001)}
-function punch(kind=0,big=1){ // jabs snap, body shots thump, some land on the gloves
-  if(!every('punch',60))return;const block=Math.random()<.35,v=.55*big;
-  tone('sine',kind===2?150:190,55,.12,v,0,.001);hiss('lowpass',block?900:2400,300,.7,block?.07:.055,v*1.1,0,.001);if(!block)hiss('bandpass',1700,900,1.1,.04,v*.7,.004,.001);
-}
-const whoosh=(v=.12)=>{if(every('whoosh',90))hiss('bandpass',600,1900,1.5,.13,v,0,.05,false)};
-function drop(big){if(!every('drop',75))return;
-  tone('sine',170,45,.16,.8,0,.001);hiss('lowpass',3200,300,.7,.09,.8,0,.001);        // the knockout punch
-  tone('sine',88,36,.5,.75,.42,.003);hiss('lowpass',420,90,.7,.3,.5,.42,.004);           // the body hits the canvas
-  if(every('ooh',900))voices(big?14:7,160,340,big?1.2:.75,big?1.3:.75,big?.34:.17,big?900:640,.08)}
-const drum=(at=0,v=.8)=>{tone('sine',125,48,.38,v,at,.002);hiss('lowpass',900,200,.7,.07,v*.45,at,.001)};
-const rim=(at,v)=>{tone('triangle',330,190,.07,v,at,.001);hiss('bandpass',1800,1200,1,.05,v*.6,at,.001)};
-function brass(f,at,len,v=.1){for(const [r,k] of[[1,1],[1.004,.8],[2,.3],[.5,.5]]){if(!on())return;const [g,t]=env(v*k,len,at,.03),o=ac.createOscillator(),b=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=f*r;b.type='lowpass';b.frequency.setValueAtTime(f*1.5,t);b.frequency.linearRampToValueAtTime(f*5,t+.07);b.frequency.linearRampToValueAtTime(f*2.4,t+len);o.connect(b).connect(g);o.start(t);o.stop(t+len+.03)}}
-const horn=()=>{bell();roar(1.8,.32)};
-const roar=(len,v)=>{voices(14,170,420,1.25,len,v,950);hiss('bandpass',700,1300,.6,len,v*.8,0,len*.2)};
-const gong=()=>{brass(147,0,.9,.1);brass(220,0,.9,.08);drum(0,.8);roar(1.4,.25)};
-const clack=()=>[0,.16,.32].forEach(a=>{tone('triangle',1500,900,.05,.4,a,.001);hiss('bandpass',2600,1800,1.2,.04,.5,a,.001)}); // ten-second warning
-const tick=n=>{tone('triangle',n===1?1175:880,n===1?1170:876,.22,.24,0,.002);drum(0,.45)};
-function fanfare(){
-  [0,.28,.56].forEach(a=>bell(a,.26));setTimeout(cheers,850);
-}
-function cheers(){
-  [[392,0,.17],[392,.18,.17],[392,.36,.17],[523,.54,.42],[392,.98,.2],[523,1.2,.26],[659,1.48,1.5]].forEach(([f,a,l])=>{brass(f,a,l,.11);brass(f*.75,a,l,.05)});
-  for(const a of[0,.54,1.2,1.48])drum(a,.6);roar(3.4,.42);voices(12,220,520,.9,2.2,.2,1100,1.5);
-  hiss('bandpass',2000,1700,.35,4.6,.75,.5,.5,false,claps);
-}
-const farewell=()=>{brass(440,0,.16,.07);brass(330,.16,.16,.07);brass(294,.32,.4,.07);tone('sine',90,45,.4,.4,.32)};
-const welcome=()=>{brass(294,0,.14,.07);brass(440,.14,.35,.07)};
-// the beat: faster in the last ten seconds, and again in the last five
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+const bell=(at=0,v=.6)=>play('bell',v,at,1,0);
+const punch=(kind=0,big=1)=>{if(every('punch',60))play(kind===2?'body':'punch',(alive.length>60?.32:.55)*big)};
+const whoosh=(v=.12)=>{if(every('whoosh',90))play('whoosh',v*1.2)};
+function drop(big){if(!every('drop',75))return;play('ko',.8);play('fall',.65,.36);if(every('ooh',900))play('ooh',big?.6:.32,.1)} // the knockout, then the canvas
+const horn=()=>{bell();play('cheer',.45,.1)};
+const gong=()=>{drum(0,.9);play('cheer',.4)};
+const clack=()=>[0,.16,.32].forEach(a=>play('wood',.6,a,1,.01)); // ten-second warning
+function fanfare(){[0,.3,.6].forEach(a=>bell(a,.45));play('cheer',.75,.7);play('clap',.6,1.1)}
+const drum=(at=0,v=.8)=>play('thud',v,at);
+const tick=n=>play('tick',.55,0,n===1?1.25:1,0);
+const farewell=()=>play('away',.45),welcome=()=>play('chime',.4,0,1,0);
 function music(){
-  if(!ac)return;const quiet=paused||mode==='idle',lv=quiet?0:cheerLv;
-  crowdGain.gain.setTargetAtTime(lv*.34,ac.currentTime,.12);crowdHi.gain.setTargetAtTime(lv*lv*.2,ac.currentTime,.12);
-  if(mode!=='fight'||paused){nextBeat=0;return}
-  const left=T-elp,n=Math.ceil(left);
+  if(!ac)return;unpack();const quiet=paused||mode==='idle',lv=quiet?0:cheerLv,left=T-elp,n=Math.ceil(left),run=mode==='fight'&&!paused;
+  bed('crowd',lv*.6);rhythm(run,.5,left);if(!run)return;
   if(rate===1&&n<=5&&n>0&&n!==lastTick&&T>6){lastTick=n;tick(n)}
   if(rate===1&&left<=10&&T>=15&&!warned){warned=true;clack()}
   if(alive.length===2&&F.length>2&&!duelled){duelled=true;gong()}
-  if(!st.drums)return;const c=ac.currentTime,gap=left<5?.17:left<10?.21:.26;
-  if(!nextBeat||nextBeat<c-.3)nextBeat=c+.05;
-  while(nextBeat<c+.1){const b=beat++%8,a=nextBeat-c;if(b===0||b===3||b===6)drum(a,b?.3:.42);else if(b===4)rim(a,.16);else rim(a,.06);nextBeat+=gap}
 }
 
 /* ---------- cinematic rendering. Quality q: 2 high, 1 medium (phones), 0 basic (the plain cartoon look) ---------- */
@@ -441,7 +418,7 @@ function openShot(e,final){
 function landShot(v,k){
   shot.k=k;shot.hit=rt;shot.seed=rnd(50);k.swing=.18;if(k.punch===2)k.punch=4;k.punch=Math.random()<.6?1:3;v.ouch=.28;
   const a=Math.atan2(v.x-k.x,v.z-k.z);const gap=(v.s+k.s)*.31;k.x=v.x-Math.sin(a)*gap;k.z=v.z-Math.cos(a)*gap;k.aim=clamp(Math.atan2((v.s-k.s)*.84,gap*.85),-.75,.75);k.vx=k.vz=0;let d=(a+Math.PI/2-G.yaw)%Math.PI;if(d>Math.PI/2)d-=Math.PI;if(d<-Math.PI/2)d+=Math.PI;shot.yaw=G.yaw+d;
-  tone('sine',74,26,shot.final?1.6:.9,1,0,.002);hiss('lowpass',5200,140,.6,shot.final?.9:.5,.8,0,.001);
+  play('boom',shot.final?.8:.5);
 }
 // 0 = normal picture, 1 = black, 2 = white, 3 = colour
 function ink(){if(!shot?.hit)return 0;const a=rt-shot.hit;return a<.075?1:a<(shot.final?.18:.16)?2:shot.final&&a<.29?3:0}
@@ -623,7 +600,7 @@ function start(){
   schedule(shuffle(F.slice()),T); // the whole order is drawn here, every name with the same chance
   const ul=$('roster');ul.textContent='';for(const f of F){f.li=document.createElement('li');f.li.textContent=f.name;ul.append(f.li)}
   $('feed').textContent='';$('win').hidden=true;$('hud').hidden=false;$('setup').hidden=true;$('fight').hidden=false;$('ctl').hidden=true;
-  mode='intro';phaseT=0;lastN=0;lastTick=99;duelled=warned=false;beat=0;nextBeat=0;save();
+  mode='intro';phaseT=0;lastN=0;lastTick=99;duelled=warned=false;save();
   if(innerWidth<900)(window.frameElement||$('stage')).scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'});
 }
 let lastN=0;

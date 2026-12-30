@@ -61,6 +61,7 @@ Don't click your own ads. The ad spaces sit well below the games because Google 
 | `src/games.ts` | The list of games behind the menu, tabs and footer |
 | `src/layouts/Play.astro` | Header, tabs and game frame |
 | `games/` | The games (plain HTML, CSS and JavaScript) |
+| `tools/sounds.mjs` | Builds `games/*-sounds.js` from public-domain (CC0) recordings on freesound.org. Each one is listed in the script |
 | `tools/` | Scripts that sculpt the 3D shapes for the turtle and fly games. Run one only to change a shape; it rewrites that game's `-models.js` file |
 | `hosting.mjs` | Security policy, `_headers`, `robots.txt`, `ads.txt` |
 | `public/licenses/` | License texts for three.js and the fonts. Keep these online. |

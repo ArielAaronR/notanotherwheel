@@ -18,72 +18,51 @@ const names=()=>parse(st.text);
 function pick(n){const lim=Math.floor(2**32/n)*n,b=new Uint32Array(1);do crypto.getRandomValues(b);while(b[0]>=lim);return b[0]%n}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=pick(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 
-/* ---------- sound (all synthesised, no audio files) ---------- */
-let ac,master,hall,crowdGain,crowdHi,noise,claps,nextBeat=0,beat=0,lastTick=99,duelled=false;const gate={};
-const every=(k,ms)=>{const n=performance.now();if(n-(gate[k]||0)<ms)return false;gate[k]=n;return true}; // stops big fights piling up
+/* ---------- sound: short recordings from colosseum-sounds.js, which loads on its own so it never holds up the game ---------- */
+let ac,master,clips=null,beatSrc=null,lastTick=99,duelled=false;const gate={},beds={},lastOf={};
+const every=(k,ms)=>{const n=performance.now();if(n-(gate[k]||0)<ms)return false;gate[k]=n;return true}; // stops busy moments piling up
 const level=()=>st.sound?Math.pow(st.vol,1.5)*1.1:0;
-function buffer(sec,fn){const b=ac.createBuffer(1,ac.sampleRate*sec|0,ac.sampleRate);fn(b.getChannelData(0),ac.sampleRate);return b}
+const on=()=>ac&&st.sound&&st.vol>0;
 function audio(){
   if(ac){if(ac.state!=='running')ac.resume?.();return}
   try{
     ac=new (window.AudioContext||window.webkitAudioContext)();
     master=ac.createGain();master.gain.value=level();const lim=ac.createDynamicsCompressor();lim.threshold.value=-12;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.18;const out=ac.createGain();out.gain.value=.78;master.connect(lim).connect(out).connect(ac.destination);
-    noise=buffer(3,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
-    // stone arena echo
-    hall=ac.createConvolver();hall.buffer=buffer(1.5,d=>{for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3.2)});const wet=ac.createGain();wet.gain.value=.32;hall.connect(wet).connect(master);
-    claps=buffer(5,(d,r)=>{for(let c=0;c<1500;c++){const at=Math.random()*(d.length-900)|0,v=rnd(.32,.06),l=rnd(.006,.002)*r;for(let i=0;i<900;i++)d[at+i]+=(Math.random()*2-1)*v*Math.exp(-i/l)}});
-    const bed=(f,q)=>{const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b).connect(g).connect(master);s.start(0,Math.random()*2);return g};
-    crowdGain=bed(520,.7);crowdHi=bed(1500,.9);
+    unpack();
   }catch{ac=null}
 }
-const on=()=>ac&&st.sound&&st.vol>0;
-function env(vol,len,at,atk=.004,echo=true){const g=ac.createGain(),t=ac.currentTime+at;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(len,atk+.01));g.connect(master);if(echo)g.connect(hall);return[g,t]}
-function tone(type,f0,f1,len,vol,at=0,atk,echo){
-  if(!on())return;const [g,t]=env(vol,len,at,atk,echo),o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);o.connect(g);o.start(t);o.stop(t+len+.03);
+function unpack(){
+  if(clips||!ac||!window.SOUNDS)return;clips={};
+  for(const [k,s] of Object.entries(window.SOUNDS))s.data.forEach((d,i)=>{const t=atob(d),b=new Uint8Array(t.length);for(let j=0;j<t.length;j++)b[j]=t.charCodeAt(j);
+    ac.decodeAudioData(b.buffer,a=>{const c=a.getChannelData(0);let o=0;while(!s.loop&&o<c.length&&Math.abs(c[o])<.012)o++;(clips[k]??=[])[i]={a,o:o/a.sampleRate,loop:s.loop}},()=>{})}); // o skips the silence mp3 puts first
 }
-function hiss(type,f0,f1,q,len,vol,at=0,atk,echo,src=noise){
-  if(!on())return;const [g,t]=env(vol,len,at,atk,echo),s=ac.createBufferSource(),b=ac.createBiquadFilter();s.buffer=src;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(f1,t+len);s.connect(b).connect(g);s.start(t,Math.random()*1.2);s.stop(t+len+.03);
+// play one recording, never the same take twice in a row, with a touch of pitch change so repeats don't sound mechanical
+function play(k,v=1,at=0,rate=1,vary=.05){
+  if(!on())return;const set=clips?.[k]?.filter(Boolean);if(!set?.length)return;let i=Math.random()*set.length|0;if(set.length>1&&i===lastOf[k])i=(i+1)%set.length;lastOf[k]=i;
+  const c=set[i],s=ac.createBufferSource(),g=ac.createGain();s.buffer=c.a;s.playbackRate.value=rate*(1+rnd(vary,-vary));g.gain.value=v;s.connect(g).connect(master);s.start(ac.currentTime+at,c.o);
 }
-// a crowd of voices: detuned buzzes shaped by a vowel
-function voices(n,lo,hi,bend,len,vol,vowel=700,at=0){
-  if(!on())return;const [g,t]=env(vol,len,at,len*.18),b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=vowel;b.Q.value=.9;b.connect(g);
-  for(let i=0;i<n;i++){const o=ac.createOscillator(),f=rnd(hi,lo),d=rnd(.12);o.type='sawtooth';o.frequency.setValueAtTime(f,t+d);o.frequency.linearRampToValueAtTime(f*bend*rnd(1.05,.95),t+len);o.connect(b);o.start(t+d);o.stop(t+len+.03)}
+function looped(k){const c=clips?.[k]?.[0];if(!c)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=c.a;s.loop=true;s.loopStart=.1;s.loopEnd=.1+c.loop;g.gain.value=0;s.connect(g).connect(master);s.start(0,.1);return{s,g:g.gain}}
+function bed(k,v){const b=beds[k]??=looped(k);b?.g.setTargetAtTime(v,ac.currentTime,.15)}
+// the beat starts fresh each round and hurries up near the end
+function rhythm(run,v,left){
+  if(run&&st.drums){beatSrc??=looped('beat');beatSrc?.g.setTargetAtTime(v,ac.currentTime,.05);beatSrc?.s.playbackRate.setTargetAtTime(left<5?1.16:left<10?1.08:1,ac.currentTime,.3)}
+  else if(beatSrc){const b=beatSrc;beatSrc=null;b.g.setTargetAtTime(0,ac.currentTime,.12);b.s.stop(ac.currentTime+1)}
 }
-function metal(f,len,vol,at=0){[[1,1],[2.76,.6],[5.4,.35],[8.9,.16]].forEach(([r,v])=>tone(r<3?'triangle':'sine',f*r,f*r*.985,len/Math.sqrt(r),vol*v,at,.001));hiss('highpass',4200,3000,.5,.045,vol*1.3,at,.001)}
-function clang(kind=0){ // blade on blade, blade on shield, spear on shield
-  if(!every('clang',65))return;const r=Math.random();
-  if(kind%2||r<.3){tone('triangle',rnd(250,190),110,.13,.32,0,.001);hiss('bandpass',900,500,1.4,.09,.35,0,.001);metal(rnd(620,480),.16,.06)}
-  else metal(rnd(1250,720),rnd(.42,.2),.17);
-}
-const whoosh=(v=.11)=>{if(every('whoosh',90))hiss('bandpass',500,2100,1.6,.2,v,0,.09,false)};
-function drop(big){if(!every('drop',75))return;
-  tone('sine',135,42,.3,.6,0,.002);hiss('lowpass',700,120,.6,.28,.4,.02,.004);[.1,.17,.26].forEach(a=>metal(rnd(1500,700),.12,.045,a+rnd(.03)));
-  if(every('ooh',900))voices(big?12:7,150,330,.72,big?1.1:.75,big?.3:.17,640)}
-const drum=(at=0,v=.8)=>{tone('sine',125,48,.38,v,at,.002);hiss('lowpass',900,200,.7,.07,v*.45,at,.001)};
-const rim=(at,v)=>{tone('triangle',330,190,.07,v,at,.001);hiss('bandpass',1800,1200,1,.05,v*.6,at,.001)};
-function brass(f,at,len,v=.1){for(const [r,k] of[[1,1],[1.004,.8],[2,.3],[.5,.5]]){if(!on())return;const [g,t]=env(v*k,len,at,.03),o=ac.createOscillator(),b=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=f*r;b.type='lowpass';b.frequency.setValueAtTime(f*1.5,t);b.frequency.linearRampToValueAtTime(f*5,t+.07);b.frequency.linearRampToValueAtTime(f*2.4,t+len);o.connect(b).connect(g);o.start(t);o.stop(t+len+.03)}}
-const horn=()=>{[[294,0,.2],[294,.2,.2],[440,.4,.75]].forEach(a=>brass(...a));roar(1.6,.3)};
-const roar=(len,v)=>{voices(14,170,420,1.25,len,v,950);hiss('bandpass',700,1300,.6,len,v*.8,0,len*.2)};
-const gong=()=>{[[98,3.2,.4],[147,2.6,.2],[233,2,.14],[371,1.5,.09],[588,.9,.05]].forEach(([f,l,v])=>tone('sine',f,f*.99,l,v,0,.006));hiss('bandpass',1200,400,.7,.9,.12,0,.01)};
-const tick=n=>{tone('triangle',n===1?1175:880,n===1?1170:876,.22,.24,0,.002);drum(0,.45)};
-function fanfare(){
-  [[392,0,.17],[392,.18,.17],[392,.36,.17],[523,.54,.42],[392,.98,.2],[523,1.2,.26],[659,1.48,1.5]].forEach(([f,a,l])=>{brass(f,a,l,.11);brass(f*.75,a,l,.05)});
-  for(const a of[0,.54,1.2,1.48])drum(a,.6);roar(3.4,.42);voices(12,220,520,.9,2.2,.2,1100,1.5);
-  hiss('bandpass',2000,1700,.35,4.6,.75,.5,.5,false,claps);
-}
-const farewell=()=>{brass(440,0,.16,.07);brass(330,.16,.16,.07);brass(294,.32,.4,.07);tone('sine',90,45,.4,.4,.32)};
-const welcome=()=>{brass(294,0,.14,.07);brass(440,.14,.35,.07)};
-// war drums: faster in the last ten seconds, and again in the last five
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+const clang=(kind=0)=>{if(every('clang',65))play(kind%2||Math.random()<.25?'shield':'sword',.42)};
+const whoosh=(v=.11)=>{if(every('whoosh',90))play('whoosh',v*1.2)};
+function drop(big){if(!every('drop',75))return;play('fall',.7);if(every('ooh',900))play('ooh',big?.6:.32,.1)}
+const horn=()=>{play('draw',.55);play('boom',.5);play('cheer',.45,.1)};
+const gong=()=>{play('boom',.6);play('cheer',.4)};
+function fanfare(){play('boom',.6);play('cheer',.75,.6);play('clap',.6,1)}
+const drum=(at=0,v=.8)=>play('thud',v,at);
+const tick=n=>play('tick',.55,0,n===1?1.25:1,0);
+const farewell=()=>play('away',.45),welcome=()=>play('chime',.4,0,1,0);
 function music(){
-  if(!ac)return;const quiet=paused||mode==='idle',lv=quiet?0:cheerLv;
-  crowdGain.gain.setTargetAtTime(lv*.34,ac.currentTime,.12);crowdHi.gain.setTargetAtTime(lv*lv*.2,ac.currentTime,.12);
-  if(mode!=='fight'||paused){nextBeat=0;return}
-  const left=T-elp,n=Math.ceil(left);
+  if(!ac)return;unpack();const quiet=paused||mode==='idle',lv=quiet?0:cheerLv,left=T-elp,n=Math.ceil(left),run=mode==='fight'&&!paused;
+  bed('crowd',lv*.6);rhythm(run,.5,left);if(!run)return;
   if(rate===1&&n<=5&&n>0&&n!==lastTick&&T>6){lastTick=n;tick(n)}
   if(alive.length===2&&F.length>2&&!duelled){duelled=true;gong()}
-  if(!st.drums)return;const c=ac.currentTime,gap=left<5?.17:left<10?.21:.26;
-  if(!nextBeat||nextBeat<c-.3)nextBeat=c+.05;
-  while(nextBeat<c+.1){const b=beat++%8,a=nextBeat-c;if(b===0||b===3||b===6)drum(a,b?.3:.42);else if(b===4)rim(a,.16);else rim(a,.06);nextBeat+=gap}
 }
 
 /* ---------- 3D world (three.js). Ground units: the arena is an ellipse RX by RZ, y is up ---------- */
@@ -329,7 +308,7 @@ function start(){
   schedule(shuffle(F.slice()),T); // the whole order is drawn here, every name with the same chance
   const ul=$('roster');ul.textContent='';for(const f of F){f.li=document.createElement('li');f.li.textContent=f.name;ul.append(f.li)}
   $('feed').textContent='';$('win').hidden=true;$('hud').hidden=false;$('setup').hidden=true;$('fight').hidden=false;$('ctl').hidden=true;
-  mode='intro';phaseT=0;lastN=0;lastTick=99;duelled=false;beat=0;nextBeat=0;save();
+  mode='intro';phaseT=0;lastN=0;lastTick=99;duelled=false;save();
   if(innerWidth<900)(window.frameElement||$('stage')).scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'});
 }
 let lastN=0;
@@ -438,9 +417,9 @@ $('pause').onclick=pause;
 $('skip').onclick=()=>{if(mode!=='fight')return;if(paused)pause();rate=Math.max(1,(T-elp)/2)};
 function sound(on){st.sound=on;$('muted').setAttribute('aria-pressed',on);$('vol').value=Math.round((on?st.vol:0)*100);if(ac)master.gain.setTargetAtTime(level(),ac.currentTime,.02);save()}
 $('vol').addEventListener('input',()=>{const v=$('vol').value/100;if(v)st.vol=v;audio();sound(v>0)});
-$('vol').addEventListener('change',()=>{if(mode!=='fight')metal(900,.4,.17)});
+$('vol').addEventListener('change',()=>{if(mode!=='fight')clang()});
 $('drums').addEventListener('change',()=>{st.drums=$('drums').checked;save()});
-$('test').onclick=()=>{audio();if(!st.sound)sound(true);horn();metal(980,.4,.17,.9);metal(760,.4,.17,1.15);metal(1150,.4,.17,1.35)};
+$('test').onclick=()=>{audio();if(!st.sound)sound(true);horn();[900,1150,1400].forEach(d=>setTimeout(()=>clang(),d))};
 $('muted').onclick=()=>{audio();sound(!st.sound)};
 const full=()=>{(document.fullscreenElement?document.exitFullscreen():$('stage').requestFullscreen()).catch(()=>{})};
 if(document.fullscreenEnabled)$('full').onclick=full;else $('full').hidden=true;
