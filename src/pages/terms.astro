@@ -12,6 +12,6 @@ import { name, owner, email, client, updated } from '../site';
 <p>The boxing game flashes the screen during knockouts. This can affect people with photosensitive epilepsy. You can turn it off with the "Anime impact frames" setting.</p>
 <h2>No guarantee</h2>
 <p>The site is provided as it is, without warranties. As far as the law allows, {owner} is not liable for losses that come from using it.</p>
-<h2>Contact</h2>
-<p>{email ? <a href={`mailto:${email}`}>{email}</a> : <b>[add contactEmail in site.config.json]</b>}</p>
+{email && <Fragment><h2>Contact</h2>
+<p><a href={`mailto:${email}`}>{email}</a></p></Fragment>}
 </Doc>

@@ -23,11 +23,11 @@ button:hover{filter:brightness(1.12)}button:disabled{opacity:.5;cursor:not-allow
 .go{background:var(--sun);color:var(--ink);font-weight:800}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-main{display:grid;grid-template-columns:minmax(0,1fr) 350px;height:100%;min-height:600px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 350px;height:100%;min-height:min(480px,var(--tall,480px))}
 @media(max-width:899px){main{display:block;height:auto}}
 #stage{position:relative;overflow:hidden;background:var(--dark);height:100%}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-@media(max-width:899px){#stage{height:auto;aspect-ratio:7/6;min-height:460px;max-height:760px;width:100%}#stage:fullscreen{max-height:none;height:100%}}
+@media(max-width:899px){#stage{height:auto;aspect-ratio:7/6;min-height:min(460px,var(--tall,460px));max-height:min(760px,var(--tall,760px));width:100%}#stage:fullscreen{max-height:none;height:100%}}
 #gl{cursor:grab;touch-action:pan-y}#gl:active{cursor:grabbing}#cv{pointer-events:none}
 #no3d{position:absolute;inset:40% 10% auto;text-align:center}#win{pointer-events:none}#win button{pointer-events:auto}
 #hud{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(250px,48%);background:var(--dark);border-radius:10px;padding:6px 14px 10px;text-align:center}
@@ -75,3 +75,5 @@ textarea{width:100%;height:210px;resize:vertical;background:var(--deep);border:2
 @media(min-width:640px) and (max-width:899px){#setup{grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}#roster{columns:2}}
 .gap{margin-bottom:8px}.stack{display:grid;gap:14px}
 .pre{display:grid;grid-template-columns:repeat(3,1fr)}
+/* small laptops: keep Start on screen. --tall is the window height, set by the page around the game */
+@media(min-width:900px) and (max-height:700px){textarea{height:104px}h1{font-size:30px}aside{padding:14px 20px;gap:10px}#setup,.stack{gap:10px}}

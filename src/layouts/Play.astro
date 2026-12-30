@@ -19,6 +19,7 @@ const data = { '@context': 'https://schema.org', '@type': 'WebApplication', name
   </header>
   <main>
     <div id="play"><iframe id="game" title={`${now.label} game`} src={`/games/${game}.html`} allow="fullscreen; autoplay; clipboard-write"></iframe></div>
+    <div class="startbar" id="startbar" hidden><span id="barinfo"></span><button id="barstart">Start</button></div>
     <dialog id="leave" aria-labelledby="leave-h"><h2 id="leave-h">A round is still going</h2><p>Leaving now ends it without a winner. Your names stay on the list.</p><div><button id="stay">Keep watching</button><button id="go" class="main">Leave</button></div></dialog>
     <noscript><p class="warn">The games need JavaScript. Please turn it on and reload the page.</p></noscript>
     <slot />

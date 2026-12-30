@@ -300,7 +300,7 @@ function beach(S,q,maps,sky){
     for(let z=-150;z>end;z-=300)put('log',side()*r(HW+330,HW+110),z,r(1.25,.8),{r:r(TAU)});
     for(let z=-330;z>end-300;z-=13)put('grass',side()*r(HW+900,HW+190),z,r(1.5,.7));
     for(let i=0;i<120;i++)put('grass',r(HW+500,-HW-500),-L-r(760,250),r(1.6,.8));
-    const palm=(x,z,s)=>{const yaw=r(TAU),top=V(70*s,326*s,0).applyAxisAngle(V(0,1,0),yaw),y=land(x,z)-6;put('trunk',x,z,s,{r:yaw,y:-6});for(let k=0;k<9;k++)still.push(['frond',new T.Matrix4().compose(V(x+top.x,y+top.y,z+top.z),new T.Quaternion().setFromEuler(new T.Euler(r(.2,-.2),k*TAU/9+r(.3),r(.3,-.12),'YXZ')),V(s,s,s)),new T.Color().setHSL(.3+r(.05,-.03),.5,.75)])};
+    const palm=(x,z,s)=>{const yaw=r(TAU),top=V(70*s,326*s,0).applyAxisAngle(V(0,1,0),yaw),y=land(x,z)-6;const tree={x,z,s};put('trunk',x,z,s,{r:yaw,y:-6});still.at(-1)[3]=tree;for(let k=0;k<9;k++)still.push(['frond',new T.Matrix4().compose(V(x+top.x,y+top.y,z+top.z),new T.Quaternion().setFromEuler(new T.Euler(r(.2,-.2),k*TAU/9+r(.3),r(.3,-.12),'YXZ')),V(s,s,s)),new T.Color().setHSL(.3+r(.05,-.03),.5,.75),tree])};
     for(let z=-520,i=0;z>end&&i<44;z-=Math.max(190,L/22),i++)palm((i%2?1:-1)*r(HW+980,HW+560),z,r(1.25,.85));
     for(let i=0;i<9;i++)palm((i-4)*190+r(60,-60),-L-r(760,520),r(1.35,.95));
     // crabs line the track and wave their claws
@@ -309,10 +309,12 @@ function beach(S,q,maps,sky){
     for(let i=0;i<44;i++){const t=(i+.5)/44*2-1,x=t*(HW+16);m.makeRotationX(0);m.setPosition(x,land(HW,-46)+238-34*(1-t*t),0);flags.setMatrixAt(i,m);flags.setColorAt(i,c.set(COL[i%7]))}flags.instanceMatrix.needsUpdate=true;flags.instanceColor.needsUpdate=true;gate.children.forEach(o=>{if(o.geometry.type==='PlaneGeometry')o.position.y=land(0,-46)+172});
   }
   dress();
-  const cloth=gate.children.filter(o=>!poles.includes(o));
-  return{uT,uSurge,uC,sand,sea,dress,clear(cx,cz,tz){for(const p of poles)p.visible=Math.hypot(cx-p.position.x,cz+46)>430;const v=!(cz>-90&&tz<-130);for(const o of cloth)o.visible=v}, // never let the banner block the race
+  const cloth=gate.children.filter(o=>!poles.includes(o)),eye={x:0,z:0,dx:0,dz:1,l:1};
+  // a palm between the camera and the turtles steps out of the shot
+  const inWay=p=>{const x=p.x-eye.x,z=p.z-eye.z,a=x*eye.dx+z*eye.dz;return a>-260*p.s&&a<eye.l*.85&&Math.abs(x*eye.dz-z*eye.dx)<Math.max(0,a)*.25+210*p.s};
+  return{uT,uSurge,uC,sand,sea,dress,clear(cx,cz,tz,tx){const l=Math.hypot(tx-cx,tz-cz)||1;Object.assign(eye,{x:cx,z:cz,dx:(tx-cx)/l,dz:(tz-cz)/l,l});for(const p of poles)p.visible=Math.hypot(cx-p.position.x,cz+46)>430;const v=!(cz>-90&&tz<-130);for(const o of cloth)o.visible=v}, // never let the banner block the race
     draw(A,t,z,reach){
-    for(const [k,mx,co] of still)if(Math.abs(mx.elements[14]-z)<reach)A[k].add(mx,co);
+    for(const [k,mx,co,p] of still)if(Math.abs(mx.elements[14]-z)<reach&&!(p&&inWay(p)))A[k].add(mx,co);
     for(const [x,Z,r,s,sd,co] of fans){if(Math.abs(Z-z)>reach)continue;const hop=calm.matches?0:Math.abs(Math.sin(t*(4+sd*.3)+sd))*(4+uC.value*16);m.makeRotationFromEuler(new T.Euler(0,r,calm.matches?0:Math.sin(t*5+sd)*.12));m.scale(V(s,s,s));m.setPosition(x,land(x,Z)+hop,Z);A.fan.add(m,co)}}};
 }
 function world(q){
@@ -423,7 +425,7 @@ function camera(dt){
   if(now>G.grab){G.lift=(G.lift||0)*(1-Math.min(1,dt));if(mode==='idle'&&!calm.matches)G.yaw+=dt*.07}
   const pt=clamp(G.pitch+(G.lift||0),.07,1.35),X=G.tx+Math.sin(G.yaw)*Math.cos(pt)*G.d,Zz=G.tz+Math.cos(G.yaw)*Math.cos(pt)*G.d,Yy=Math.max(G.ty+Math.sin(pt)*G.d,Math.max(land(X,Zz),SEA+6)+22);
   c.position.set(X+rnd(shake,-shake),Yy+rnd(shake,-shake),Zz);c.lookAt(G.tx,G.ty,G.tz);c.updateMatrixWorld();
-  const E=G.env;E.clear(X,Zz,G.tz);E.sand.position.set(Math.round(G.tx/20)*20,0,Math.round(G.tz/20)*20);E.sea.position.x=E.sand.position.x;G.dome.position.copy(c.position);
+  const E=G.env;E.clear(X,Zz,G.tz,G.tx);E.sand.position.set(Math.round(G.tx/20)*20,0,Math.round(G.tz/20)*20);E.sea.position.x=E.sand.position.x;G.dome.position.copy(c.position);
   // the sun's shadow follows the action in whole texels, so edges don't crawl
   const k=G.key,half=clamp(G.d*.95,300,1150),q=half*2/k.shadow.mapSize.x,sc=k.shadow.camera;if(Math.abs(sc.right-half)>half*.12){sc.left=sc.bottom=-half;sc.right=sc.top=half;sc.updateProjectionMatrix()}
   v3.set(Math.round(G.tx/q)*q,0,Math.round(G.tz/q)*q);k.target.position.copy(v3);k.position.set(v3.x-620,900,v3.z+640);

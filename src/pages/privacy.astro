@@ -21,6 +21,6 @@ import { name, owner, email, client, updated } from '../site';
 </Fragment>}
 <h2>Children</h2>
 <p>This site is meant for a general audience. We don't knowingly collect personal information from children.</p>
-<h2>Contact</h2>
-<p>Questions or requests about privacy: {email ? <a href={`mailto:${email}`}>{email}</a> : <b>[add contactEmail in site.config.json]</b>}. If this page changes, the date at the top changes too.</p>
+<h2>{email ? 'Contact' : 'Changes'}</h2>
+<p>{email && <Fragment>Questions or requests about privacy: <a href={`mailto:${email}`}>{email}</a>. </Fragment>}If this page changes, the date at the top changes too.</p>
 </Doc>
