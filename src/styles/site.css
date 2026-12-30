@@ -70,4 +70,6 @@ figure{margin:32px 0 0}figure img{display:block;width:100%;height:auto;border-ra
 @media(max-width:820px){.flow{grid-template-columns:1fr;gap:30px}.pick{padding-top:24px}.list textarea{min-height:150px}}
 .pick .lead{text-wrap:balance}
 header:has(.brand:only-child){padding-left:max(16px,4vw,(100vw - 1240px)/2)}
+@media(max-width:940px){.tabs img{display:none}.tabs a{justify-content:center;padding-left:10px}}
 @media(max-width:480px){.tabs img{display:none}.tabs{gap:3px}.tabs a{justify-content:center;padding:7px 6px;min-height:48px;font-size:16px}}
+@media(max-width:374px){.tabs{gap:2px}.tabs a{padding:7px 3px;font-size:15px}}

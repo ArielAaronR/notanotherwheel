@@ -1,6 +1,6 @@
 # Not Another Wheel
 
-A randomizer site with watchable games. The home page has the list box and the game menu; each game has its own page (`/boxing/`, `/colosseum/`, `/turtles/`, `/flies/`). Built with [Astro](https://astro.build), hosted on Netlify, no server or database.
+A randomizer site with watchable games. The home page has the list box and the game menu; each game has its own page (`/boxing/`, `/colosseum/`, `/turtles/`, `/flies/`, `/bulls/`). Built with [Astro](https://astro.build), hosted on Netlify, no server or database.
 
 ## 1. Fill in `site.config.json`
 

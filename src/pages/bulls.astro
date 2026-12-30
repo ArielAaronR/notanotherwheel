@@ -1,0 +1,36 @@
+---
+import Play from '../layouts/Play.astro';
+import Ad from '../components/Ad.astro';
+import { name } from '../site';
+---
+<Play game="bulls" title={`Bull Run Name Picker: Last One Running | ${name}`} description="You are the bull. Turn your list of names into paper people and charge down a papercraft street until one is left. A free random name picker, no sign-up.">
+  <article>
+    <h1>A random name picker where you are the bull</h1>
+    <p>Every name on your list becomes a folded paper person in a pop-up Spanish street. You see it all from between the horns. Whoever you catch goes flying and turns into a paper plane, a crumpled ball or a drifting sheet, and the last one running wins. The round sets off on a golden afternoon and finishes by lantern light. Use it for raffles, team picks, party games, or deciding who buys lunch.</p>
+    <ol class="steps">
+      <li><b>Line up the runners</b> Paste up to 1,000 names, one on each line. The list is shared with every game here.</li>
+      <li><b>Set the timer</b> Choose anything from 5 seconds to an hour. The last toss lands as the clock hits zero.</li>
+      <li><b>Charge</b> Some runners jump clear at the last moment, so nobody knows who is next. On long lists you send several flying at once.</li>
+      <li><b>Go again</b> Keep the winner on the list, or remove them and draw another name.</li>
+    </ol>
+    <p class="row"><a class="cta" href="/flies/">Try the fly swatter</a><a class="cta alt" href="/colosseum/">Try the Colosseum</a></p>
+  </article>
+
+  <Ad n={0} />
+
+  <article>
+    <h2>Questions people ask</h2>
+    <h3>Is the draw fair?</h3>
+    <p>Yes. The order is shuffled with your browser's secure random number generator when you press start, and every line on the list has the same chance. Where someone runs in the pack is only for show. A name that appears twice gets two chances, and a button lets you remove the repeats.</p>
+    <h3>Does anyone get hurt?</h3>
+    <p>No. Everyone, the bull included, is made of paper. There is no blood and no weapons, and nothing happens to the bull.</p>
+    <h3>Will it make me feel sick?</h3>
+    <p>The view gallops along the street and shakes a little on each toss. If that bothers you, untick <b>Action camera</b> in the side panel for a smoother, slower run. There are no flashing effects. If your device is set to reduce motion, the calm version is used from the start.</p>
+    <h3>It runs slowly. What can I do?</h3>
+    <p>Change <b>Graphics</b> to <b>Basic</b> in the side panel. Closing other tabs helps too, and shorter lists run faster than very long ones.</p>
+    <h3>Where do my names go?</h3>
+    <p>The game keeps the list in this browser so it is there next time. It isn't sent to us, and there is no account. On a shared computer, press <b>Clear</b> above the names and beside the winners before you leave.</p>
+  </article>
+
+  <Ad n={1} />
+</Play>
